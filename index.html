@@ -924,7 +924,7 @@ async function renderForecast(p) {
 }
 
 function monthsToFyReset(month) {           // month: 1-12
-  return ((10 - month) % 12) || 12;
+  return ((10 - month + 12) % 12) || 12;
 }
 
 function renderFyNote(p, bulletins) {

@@ -56,3 +56,10 @@ test('an old USCIS choice is not presented as the latest month selection', async
   await h.run('renderUscisNote({category:"EB4"})');
   assert.match(h.elements['uscis-note'].textContent, /not been verified/);
 });
+
+test('fiscal reset countdown wraps after October instead of becoming negative', () => {
+  const h = harness();
+  for (const [month, expected] of [[8,2],[9,1],[10,12],[11,11],[12,10],[1,9]]) {
+    assert.equal(h.run(`monthsToFyReset(${month})`), expected);
+  }
+});
