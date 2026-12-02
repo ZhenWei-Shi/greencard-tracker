@@ -1,110 +1,64 @@
-# 🇺🇸 Green Card Priority Date Tracker / 绿卡排期追踪 / Seguimiento de Fecha Prioritaria
+# 🇺🇸 Green Card Priority Date Tracker / 绿卡排期追踪
 
-**Live site → [zhenwei-shi.github.io/greencard-tracker](https://zhenwei-shi.github.io/greencard-tracker/)**
+**[Live website](https://zhenwei-shi.github.io/greencard-tracker/)**
 
-A free, serverless tool for tracking U.S. green card priority dates. No login, no fees — data is sourced directly from the official [U.S. Department of State Visa Bulletin](https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html) and updated automatically every month via GitHub Actions.
+A free Visa Bulletin tracker in English, Chinese and Spanish. Personal preferences
+are stored in your browser. The site shows both Final Action Dates (Chart A) and
+Dates for Filing (Chart B), historical changes and a heuristic forecast.
 
-Available in **English**, **中文**, and **Español**.
+## Current architecture
 
----
+- GitHub Pages hosts `index.html` and a static data snapshot.
+- A Flask API reads server JSON. The frontend prefers that API and falls back to
+  the website snapshot after failure or timeout. A newer snapshot can also replace
+  a stale API index.
+- The hourly server cron calls `scripts/run_scraper.sh`. It creates its log
+  directory, prevents overlapping runs and uses the existing Python venv.
+- Official State Department HTML is preferred. If blocked or stale, a validated
+  [CC0 community archive](https://github.com/armanckeser/visa-bulletin-data) is used.
+  Each imported bulletin records its source, pinned commit and dataset SHA-256.
+- Community data includes dates but no official notice text. The page discloses
+  that source and the missing notices. Official links remain available.
+- `data/uscis_charts.json` is manually maintained from USCIS. An outdated choice is
+  shown as unverified for a newer bulletin.
+- The historical GitHub Actions scraper remains disabled by the project owner;
+  deploying a repair does not require enabling it.
 
-## Features
+## Local use
 
-- **Personal priority date check** — enter your category, country of birth, and priority date to instantly see if you can file
-- **Historical trend chart** — visualize month-by-month cutoff date movement with your priority date as a reference line
-- **Chart A & Chart B** — toggle between Final Action Dates and Dates for Filing
-- **Current bulletin overview** — full table of all EB and family-based categories
-- **Auto-updates** — GitHub Actions scrapes the latest Visa Bulletin on the 25th of every month
-- **No server, no account** — static site on GitHub Pages; personal settings saved in your browser
-
----
-
-## Supported Visa Categories
-
-**Employment-Based:** EB-1, EB-2, EB-3, EB-3 (Other Workers), EB-4, EB-5
-
-**Family-Sponsored:** F1, F2A, F2B, F3, F4
-
-**Countries tracked:** China (mainland), India, Mexico, Philippines, All Other Countries (ROW)
-
----
-
-## How It Works
-
-```
-GitHub Actions (runs on the 25th of each month)
-    ↓  scrapes travel.state.gov
-    ↓  parses Chart A & Chart B tables
-    ↓  saves JSON to /data/
-GitHub Pages
-    ↓  serves static index.html
-Browser
-    ↓  reads JSON, renders charts & tables
-    ↓  saves your settings to localStorage
-```
-
-No backend server required.
-
----
-
-## Run Locally
+Use the existing environment (requests, beautifulsoup4; Flask/Flask-CORS for the
+API). Install only missing dependencies from the relevant requirements file. On
+this machine prefer the registered `.local/shared-tools.ps1` adapter.
 
 ```bash
-# Install dependencies
-pip install requests beautifulsoup4
-
-# Fetch latest bulletin
-python scraper/scraper.py
-
-# Fetch last 12 months of history
-python scraper/scraper.py --history 12
-
-# Open index.html in browser (needs a local server for fetch() to work)
+python scraper/scraper.py --history 3 --no-notify
+python scraper/scraper.py --history 3 --no-notify --data-dir /tmp/bulletin-test
+python scraper/scraper.py --official-only --no-notify
 python -m http.server 8000
-# then visit http://localhost:8000
 ```
 
----
-
-## Manual Data Update
-
-Go to **Actions → Scrape Visa Bulletin → Run workflow** in this repository to trigger an immediate update.
-
----
+Source failures return nonzero and do not refresh the index timestamp. Unchanged
+successful checks preserve it too. See [server recovery](scripts/README.md) for
+cron installation, release validation, data backups and rollback limitations.
 
 ## Tests
 
 ```bash
-cd scraper
-pip install pytest
-pytest test_scraper.py -v
+python -m pytest -q -m 'not network' scraper test_frontend_logic.py
+node --test test_data_loading.cjs
 ```
 
-24 unit tests + 1 integration test covering date parsing, country normalization, category mapping, and chart-type detection.
+The network-marked test directly accesses the official site and can fail when
+automated access is blocked. An offline fixture checks all 150 December 2026 cells
+against the official State Department PDF; it does not prove future correctness.
+Frontend tests execute the actual JavaScript loader.
 
----
+## Sources and license
 
-## Tech Stack
+- [Official Visa Bulletin](https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html)
+- [USCIS filing chart selection](https://www.uscis.gov/visabulletininfo)
+- [Archive data license: CC0-1.0](https://github.com/armanckeser/visa-bulletin-data/blob/main/DATA-LICENSE)
 
-| Layer | Technology |
-|-------|-----------|
-| Scraper | Python + BeautifulSoup4 |
-| Data | JSON files in `/data/` |
-| Frontend | Vanilla HTML/CSS/JS + Chart.js |
-| Hosting | GitHub Pages (free) |
-| Automation | GitHub Actions (free) |
-
----
-
-## Data Source
-
-Official U.S. Department of State Visa Bulletin:
-[travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html](https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin.html)
-
-Data is parsed from the HTML tables and stored as JSON. This tool is not affiliated with or endorsed by the U.S. government.
-
----
-
-## License
-
-MIT
+Code is MIT. Archive test fixtures are CC0; the underlying federal bulletins are
+public domain. This tool is independent of State and USCIS. Forecasts are heuristic
+estimates; the official bulletin and filing chart selection need separate checks.

@@ -2,6 +2,21 @@
   "bulletins": [
     {
       "year": 2026,
+      "month": 12,
+      "file": "bulletin_2026_12.json"
+    },
+    {
+      "year": 2026,
+      "month": 11,
+      "file": "bulletin_2026_11.json"
+    },
+    {
+      "year": 2026,
+      "month": 10,
+      "file": "bulletin_2026_10.json"
+    },
+    {
+      "year": 2026,
       "month": 9,
       "file": "bulletin_2026_09.json"
     },
@@ -131,5 +146,5 @@
       "file": "bulletin_2024_08.json"
     }
   ],
-  "updated_at": "2026-08-29T03:58:02.624190+00:00"
+  "updated_at": "2026-12-02T04:31:01.492716+00:00"
 }

@@ -7,11 +7,13 @@ import re
 import json
 import os
 import argparse
+import sys
+import tempfile
 import requests
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from bs4 import BeautifulSoup
 
-BASE_URL = "https://adoption.state.gov"
+BASE_URL = "https://travel.state.gov"
 BULLETIN_INDEX = f"{BASE_URL}/content/travel/en/legal/visa-law0/visa-bulletin.html"
 DATA_DIR = os.path.join(os.path.dirname(__file__), "..", "data")
 
@@ -76,6 +78,11 @@ def normalize_country(raw: str) -> str:
 
 def normalize_category(raw: str, is_employment: bool) -> str | None:
     raw = re.sub(r"\s+", " ", raw).strip().upper()
+    if is_employment and raw.startswith("5TH"):
+        for label, category in (("RURAL", "EB5-RURAL"), ("HIGH UNEMPLOYMENT", "EB5-HIGH-UNEMPLOYMENT"),
+                                ("INFRASTRUCTURE", "EB5-INFRASTRUCTURE")):
+            if label in raw:
+                return category
     src = EB_CATEGORIES if is_employment else FB_CATEGORIES
     for key, val in src.items():
         if raw.startswith(key):
@@ -149,6 +156,8 @@ def get_bulletin_urls() -> list[dict]:
         return (int(m.group(2)), MONTH_MAP.get(m.group(1).upper()[:3], 0))
 
     urls.sort(key=sort_key, reverse=True)
+    if not urls:
+        raise ValueError("官方索引未返回公告链接（可能为错误页）")
     return urls
 
 
@@ -252,21 +261,53 @@ def parse_bulletin_page(url: str) -> dict | None:
     result["final_action"] = nest_entries(result["chart_a"])
     result["filing"] = nest_entries(result["chart_b"])
     result["notices"] = extract_notices(soup)
+    validate_bulletin(result)
+    result["source"] = {"type": "official", "url": url}
 
     return result
+
+
+def validate_bulletin(data):
+    """拒绝登录/封锁/空表页面，不将缺失表格误写成不可用排期。"""
+    for chart in ("chart_a", "chart_b"):
+        entries = data.get(chart, [])
+        keys = {(e["category"], e["country"]) for e in entries}
+        required = {(cat, country) for cat in ("EB1", "EB2", "EB3", "EB4", "F1", "F2A", "F2B", "F3", "F4")
+                    for country in ("ROW", "China", "India", "Mexico", "Philippines")}
+        if len(keys) != len(entries) or not required <= keys:
+            raise ValueError(f"公告 {chart} 缺失必要类别/国家，拒绝写入")
+        for entry in entries:
+            value = entry["cutoff_date"]
+            if value is not None and value != "Current":
+                if not isinstance(value, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+                    raise ValueError(f"公告 {chart} 包含无效日期")
+                date.fromisoformat(value)
+
+
+def atomic_json(path, data):
+    """同目录替换，避免API读到写了一半的JSON。"""
+    fd, temporary = tempfile.mkstemp(dir=os.path.dirname(path), suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False, indent=2)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(temporary, path)
+    finally:
+        if os.path.exists(temporary):
+            os.unlink(temporary)
 
 
 def save_bulletin(data: dict) -> str:
     os.makedirs(DATA_DIR, exist_ok=True)
     filename = f"bulletin_{data['year']}_{data['month']:02d}.json"
     path = os.path.join(DATA_DIR, filename)
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=2)
+    atomic_json(path, data)
     print(f"  已保存: {filename}  (A:{len(data['chart_a'])} B:{len(data['chart_b'])})")
     return path
 
 
-def rebuild_index():
+def rebuild_index(data_changed=False):
     files = sorted(
         [f for f in os.listdir(DATA_DIR) if f.startswith("bulletin_") and f.endswith(".json")],
         reverse=True,
@@ -280,15 +321,16 @@ def rebuild_index():
         if "final_action" not in d or "filing" not in d:
             d["final_action"] = nest_entries(d.get("chart_a", []))
             d["filing"] = nest_entries(d.get("chart_b", []))
-            with open(path, "w", encoding="utf-8") as f:
-                json.dump(d, f, ensure_ascii=False, indent=2)
+            atomic_json(path, d)
         index.append({"year": d["year"], "month": d["month"], "file": fname})
 
-    with open(os.path.join(DATA_DIR, "index.json"), "w", encoding="utf-8") as f:
-        json.dump(
-            {"bulletins": index, "updated_at": datetime.now(timezone.utc).isoformat()},
-            f, indent=2,
-        )
+    path = os.path.join(DATA_DIR, "index.json")
+    old = {}
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
+            old = json.load(f)
+    if data_changed or old.get("bulletins") != index:
+        atomic_json(path, {"bulletins": index, "updated_at": datetime.now(timezone.utc).isoformat()})
     print(f"index.json 已更新，共 {len(index)} 期")
 
     ensure_uscis_charts_stub()
@@ -321,40 +363,72 @@ def get_latest_from_index():
     return (bulletins[0]["year"], bulletins[0]["month"]) if bulletins else None
 
 
-def main():
+def main(argv=None):
+    global DATA_DIR
     parser = argparse.ArgumentParser()
     parser.add_argument("--history", type=int, default=1,
                         help="抓取最近 N 期（默认 1）")
-    args = parser.parse_args()
+    parser.add_argument("--no-notify", action="store_true", help="只更新数据，不发送邮件")
+    parser.add_argument("--data-dir", default=DATA_DIR, help="隔离数据目录（测试/验收用）")
+    parser.add_argument("--official-only", action="store_true", help="禁用CC0社区存档备用来源")
+    args = parser.parse_args(argv)
+    if not 1 <= args.history <= 120:
+        parser.error("--history 必须为1到120")
+    DATA_DIR = os.path.abspath(args.data_dir)
 
     os.makedirs(DATA_DIR, exist_ok=True)
     old_latest = get_latest_from_index()
 
-    urls = get_bulletin_urls()
-    n = min(args.history, len(urls))
-    print(f"找到 {len(urls)} 期 Bulletin，抓取最近 {n} 期...")
-
-    for i, item in enumerate(urls[:n]):
-        print(f"[{i+1}/{n}] {item['url']}")
+    try:
         try:
-            data = parse_bulletin_page(item["url"])
-            if data:
-                save_bulletin(data)
-        except Exception as e:
-            print(f"  跳过（错误：{e}）")
+            urls = get_bulletin_urls()
+            bulletins = [parse_bulletin_page(item["url"]) for item in urls[:args.history]]
+            if not bulletins or any(b is None for b in bulletins):
+                raise ValueError("未获得有效公告")
+            # 官方索引可能可访问但未及时更新；不能让旧索引阻止备用来源核查。
+            latest = max((b["year"], b["month"]) for b in bulletins)
+            now = datetime.now(timezone.utc)
+            if latest < (now.year, now.month):
+                raise ValueError("官方索引最新公告早于当前月份")
+        except (requests.RequestException, ValueError) as error:
+            print(f"官方来源不可用：{error}", file=sys.stderr)
+            if args.official_only:
+                raise
+            from bulletin_source import fetch_archived_bulletins
+            bulletins = fetch_archived_bulletins(args.history)
+            print("使用CC0社区存档（非官方镜像）；公告正文提示未包含，须查看官方原文。")
 
-    rebuild_index()
+        # 所选月份全部验证成功后才写盘；来源/解析失败不更新旧数据或时间。
+        for data in bulletins:
+            validate_bulletin(data)
+        changed = False
+        for data in bulletins:
+            path = os.path.join(DATA_DIR, f"bulletin_{data['year']}_{data['month']:02d}.json")
+            previous = None
+            if os.path.exists(path):
+                with open(path, encoding="utf-8") as f:
+                    previous = json.load(f)
+            fields = ("chart_a", "chart_b", "notices", "notices_available")
+            if previous is None or any(previous.get(k) != data.get(k) for k in fields):
+                save_bulletin(data)
+                changed = True
+        rebuild_index(data_changed=changed)
+    except (requests.RequestException, ValueError, OSError, RuntimeError) as error:
+        print(f"抓取失败：{error}", file=sys.stderr)
+        return 2
 
     new_latest = get_latest_from_index()
-    if new_latest and new_latest != old_latest:
+    if not args.no_notify and new_latest and new_latest != old_latest:
         try:
             import notifier
+            notifier.DATA_DIR = DATA_DIR
             notifier.notify_new_bulletin(*new_latest)
         except Exception as e:
             print(f"通知模块调用失败（不影响抓取结果）：{e}")
 
     print("完成")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
