@@ -1,0 +1,984 @@
+{
+  "year": 2026,
+  "month": 10,
+  "url": "https://travel.state.gov/content/travel/en/legal/visa-law0/visa-bulletin/2027/visa-bulletin-for-october-2026.html",
+  "chart_a": [
+    {
+      "category": "EB1",
+      "country": "ROW",
+      "cutoff_date": "Current"
+    },
+    {
+      "category": "EB1",
+      "country": "China",
+      "cutoff_date": "2023-07-01"
+    },
+    {
+      "category": "EB1",
+      "country": "India",
+      "cutoff_date": "2023-02-01"
+    },
+    {
+      "category": "EB1",
+      "country": "Mexico",
+      "cutoff_date": "Current"
+    },
+    {
+      "category": "EB1",
+      "country": "Philippines",
+      "cutoff_date": "Current"
+    },
+    {
+      "category": "EB2",
+      "country": "ROW",
+      "cutoff_date": "2025-01-01"
+    },
+    {
+      "category": "EB2",
+      "country": "China",
+      "cutoff_date": "2021-10-01"
+    },
+    {
+      "category": "EB2",
+      "country": "India",
+      "cutoff_date": "2013-11-01"
+    },
+    {
+      "category": "EB2",
+      "country": "Mexico",
+      "cutoff_date": "2025-01-01"
+    },
+    {
+      "category": "EB2",
+      "country": "Philippines",
+      "cutoff_date": "2025-01-01"
+    },
+    {
+      "category": "EB3",
+      "country": "ROW",
+      "cutoff_date": "2024-05-15"
+    },
+    {
+      "category": "EB3",
+      "country": "China",
+      "cutoff_date": "2022-01-08"
+    },
+    {
+      "category": "EB3",
+      "country": "India",
+      "cutoff_date": "2014-01-01"
+    },
+    {
+      "category": "EB3",
+      "country": "Mexico",
+      "cutoff_date": "2024-05-15"
+    },
+    {
+      "category": "EB3",
+      "country": "Philippines",
+      "cutoff_date": "2023-08-15"
+    },
+    {
+      "category": "EB3-OW",
+      "country": "ROW",
+      "cutoff_date": "2022-01-01"
+    },
+    {
+      "category": "EB3-OW",
+      "country": "China",
+      "cutoff_date": "2019-10-01"
+    },
+    {
+      "category": "EB3-OW",
+      "country": "India",
+      "cutoff_date": "2014-01-01"
+    },
+    {
+      "category": "EB3-OW",
+      "country": "Mexico",
+      "cutoff_date": "2022-01-01"
+    },
+    {
+      "category": "EB3-OW",
+      "country": "Philippines",
+      "cutoff_date": "2022-01-01"
+    },
+    {
+      "category": "EB4",
+      "country": "ROW",
+      "cutoff_date": "2022-12-15"
+    },
+    {
+      "category": "EB4",
+      "country": "China",
+      "cutoff_date": "2022-12-15"
+    },
+    {
+      "category": "EB4",
+      "country": "India",
+      "cutoff_date": "2022-12-15"
+    },
+    {
+      "category": "EB4",
+      "country": "Mexico",
+      "cutoff_date": "2022-12-15"
+    },
+    {
+      "category": "EB4",
+      "country": "Philippines",
+      "cutoff_date": "2022-12-15"
+    },
+    {
+      "category": "EB4-R",
+      "country": "ROW",
+      "cutoff_date": "2022-12-15"
+    },
+    {
+      "category": "EB4-R",
+      "country": "China",
+      "cutoff_date": "2022-12-15"
+    },
+    {
+      "category": "EB4-R",
+      "country": "India",
+      "cutoff_date": "2022-12-15"
+    },
+    {
+      "category": "EB4-R",
+      "country": "Mexico",
+      "cutoff_date": "2022-12-15"
+    },
+    {
+      "category": "EB4-R",
+      "country": "Philippines",
+      "cutoff_date": "2022-12-15"
+    },
+    {
+      "category": "EB5",
+      "country": "ROW",
+      "cutoff_date": "Current"
+    },
+    {
+      "category": "EB5",
+      "country": "China",
+      "cutoff_date": "2016-12-01"
+    },
+    {
+      "category": "EB5",
+      "country": "India",
+      "cutoff_date": "2023-12-01"
+    },
+    {
+      "category": "EB5",
+      "country": "Mexico",
+      "cutoff_date": "Current"
+    },
+    {
+      "category": "EB5",
+      "country": "Philippines",
+      "cutoff_date": "Current"
+    },
+    {
+      "category": "EB5-RURAL",
+      "country": "ROW",
+      "cutoff_date": "Current"
+    },
+    {
+      "category": "EB5-RURAL",
+      "country": "China",
+      "cutoff_date": "Current"
+    },
+    {
+      "category": "EB5-RURAL",
+      "country": "India",
+      "cutoff_date": "Current"
+    },
+    {
+      "category": "EB5-RURAL",
+      "country": "Mexico",
+      "cutoff_date": "Current"
+    },
+    {
+      "category": "EB5-RURAL",
+      "country": "Philippines",
+      "cutoff_date": "Current"
+    },
+    {
+      "category": "EB5-HIGH-UNEMPLOYMENT",
+      "country": "ROW",
+      "cutoff_date": "Current"
+    },
+    {
+      "category": "EB5-HIGH-UNEMPLOYMENT",
+      "country": "China",
+      "cutoff_date": "Current"
+    },
+    {
+      "category": "EB5-HIGH-UNEMPLOYMENT",
+      "country": "India",
+      "cutoff_date": "Current"
+    },
+    {
+      "category": "EB5-HIGH-UNEMPLOYMENT",
+      "country": "Mexico",
+      "cutoff_date": "Current"
+    },
+    {
+      "category": "EB5-HIGH-UNEMPLOYMENT",
+      "country": "Philippines",
+      "cutoff_date": "Current"
+    },
+    {
+      "category": "EB5-INFRASTRUCTURE",
+      "country": "ROW",
+      "cutoff_date": "Current"
+    },
+    {
+      "category": "EB5-INFRASTRUCTURE",
+      "country": "China",
+      "cutoff_date": "Current"
+    },
+    {
+      "category": "EB5-INFRASTRUCTURE",
+      "country": "India",
+      "cutoff_date": "Current"
+    },
+    {
+      "category": "EB5-INFRASTRUCTURE",
+      "country": "Mexico",
+      "cutoff_date": "Current"
+    },
+    {
+      "category": "EB5-INFRASTRUCTURE",
+      "country": "Philippines",
+      "cutoff_date": "Current"
+    },
+    {
+      "category": "F1",
+      "country": "ROW",
+      "cutoff_date": "2020-01-22"
+    },
+    {
+      "category": "F1",
+      "country": "China",
+      "cutoff_date": "2020-01-22"
+    },
+    {
+      "category": "F1",
+      "country": "India",
+      "cutoff_date": "2020-01-22"
+    },
+    {
+      "category": "F1",
+      "country": "Mexico",
+      "cutoff_date": "2008-09-08"
+    },
+    {
+      "category": "F1",
+      "country": "Philippines",
+      "cutoff_date": "2013-11-01"
+    },
+    {
+      "category": "F2A",
+      "country": "ROW",
+      "cutoff_date": "2026-09-22"
+    },
+    {
+      "category": "F2A",
+      "country": "China",
+      "cutoff_date": "2026-09-22"
+    },
+    {
+      "category": "F2A",
+      "country": "India",
+      "cutoff_date": "2026-09-22"
+    },
+    {
+      "category": "F2A",
+      "country": "Mexico",
+      "cutoff_date": "2026-03-22"
+    },
+    {
+      "category": "F2A",
+      "country": "Philippines",
+      "cutoff_date": "2026-09-22"
+    },
+    {
+      "category": "F2B",
+      "country": "ROW",
+      "cutoff_date": "2019-08-22"
+    },
+    {
+      "category": "F2B",
+      "country": "China",
+      "cutoff_date": "2019-08-22"
+    },
+    {
+      "category": "F2B",
+      "country": "India",
+      "cutoff_date": "2019-08-22"
+    },
+    {
+      "category": "F2B",
+      "country": "Mexico",
+      "cutoff_date": "2010-05-15"
+    },
+    {
+      "category": "F2B",
+      "country": "Philippines",
+      "cutoff_date": "2013-10-01"
+    },
+    {
+      "category": "F3",
+      "country": "ROW",
+      "cutoff_date": "2014-10-22"
+    },
+    {
+      "category": "F3",
+      "country": "China",
+      "cutoff_date": "2014-10-22"
+    },
+    {
+      "category": "F3",
+      "country": "India",
+      "cutoff_date": "2014-10-22"
+    },
+    {
+      "category": "F3",
+      "country": "Mexico",
+      "cutoff_date": "2001-07-01"
+    },
+    {
+      "category": "F3",
+      "country": "Philippines",
+      "cutoff_date": "2006-07-22"
+    },
+    {
+      "category": "F4",
+      "country": "ROW",
+      "cutoff_date": "2011-10-22"
+    },
+    {
+      "category": "F4",
+      "country": "China",
+      "cutoff_date": "2011-10-22"
+    },
+    {
+      "category": "F4",
+      "country": "India",
+      "cutoff_date": "2006-12-15"
+    },
+    {
+      "category": "F4",
+      "country": "Mexico",
+      "cutoff_date": "2001-04-22"
+    },
+    {
+      "category": "F4",
+      "country": "Philippines",
+      "cutoff_date": "2008-05-15"
+    }
+  ],
+  "chart_b": [
+    {
+      "category": "EB1",
+      "country": "ROW",
+      "cutoff_date": "Current"
+    },
+    {
+      "category": "EB1",
+      "country": "China",
+      "cutoff_date": "2024-07-01"
+    },
+    {
+      "category": "EB1",
+      "country": "India",
+      "cutoff_date": "2024-07-01"
+    },
+    {
+      "category": "EB1",
+      "country": "Mexico",
+      "cutoff_date": "Current"
+    },
+    {
+      "category": "EB1",
+      "country": "Philippines",
+      "cutoff_date": "Current"
+    },
+    {
+      "category": "EB2",
+      "country": "ROW",
+      "cutoff_date": "2026-03-15"
+    },
+    {
+      "category": "EB2",
+      "country": "China",
+      "cutoff_date": "2023-01-01"
+    },
+    {
+      "category": "EB2",
+      "country": "India",
+      "cutoff_date": "2015-01-15"
+    },
+    {
+      "category": "EB2",
+      "country": "Mexico",
+      "cutoff_date": "2026-03-15"
+    },
+    {
+      "category": "EB2",
+      "country": "Philippines",
+      "cutoff_date": "2026-03-15"
+    },
+    {
+      "category": "EB3",
+      "country": "ROW",
+      "cutoff_date": "2024-08-01"
+    },
+    {
+      "category": "EB3",
+      "country": "China",
+      "cutoff_date": "2024-04-01"
+    },
+    {
+      "category": "EB3",
+      "country": "India",
+      "cutoff_date": "2015-01-15"
+    },
+    {
+      "category": "EB3",
+      "country": "Mexico",
+      "cutoff_date": "2024-08-01"
+    },
+    {
+      "category": "EB3",
+      "country": "Philippines",
+      "cutoff_date": "2024-01-01"
+    },
+    {
+      "category": "EB3-OW",
+      "country": "ROW",
+      "cutoff_date": "2022-06-01"
+    },
+    {
+      "category": "EB3-OW",
+      "country": "China",
+      "cutoff_date": "2020-10-01"
+    },
+    {
+      "category": "EB3-OW",
+      "country": "India",
+      "cutoff_date": "2015-01-15"
+    },
+    {
+      "category": "EB3-OW",
+      "country": "Mexico",
+      "cutoff_date": "2022-06-01"
+    },
+    {
+      "category": "EB3-OW",
+      "country": "Philippines",
+      "cutoff_date": "2022-06-01"
+    },
+    {
+      "category": "EB4",
+      "country": "ROW",
+      "cutoff_date": "2025-01-01"
+    },
+    {
+      "category": "EB4",
+      "country": "China",
+      "cutoff_date": "2025-01-01"
+    },
+    {
+      "category": "EB4",
+      "country": "India",
+      "cutoff_date": "2025-01-01"
+    },
+    {
+      "category": "EB4",
+      "country": "Mexico",
+      "cutoff_date": "2025-01-01"
+    },
+    {
+      "category": "EB4",
+      "country": "Philippines",
+      "cutoff_date": "2025-01-01"
+    },
+    {
+      "category": "EB4-R",
+      "country": "ROW",
+      "cutoff_date": "2025-01-01"
+    },
+    {
+      "category": "EB4-R",
+      "country": "China",
+      "cutoff_date": "2025-01-01"
+    },
+    {
+      "category": "EB4-R",
+      "country": "India",
+      "cutoff_date": "2025-01-01"
+    },
+    {
+      "category": "EB4-R",
+      "country": "Mexico",
+      "cutoff_date": "2025-01-01"
+    },
+    {
+      "category": "EB4-R",
+      "country": "Philippines",
+      "cutoff_date": "2025-01-01"
+    },
+    {
+      "category": "EB5",
+      "country": "ROW",
+      "cutoff_date": "Current"
+    },
+    {
+      "category": "EB5",
+      "country": "China",
+      "cutoff_date": "2021-03-01"
+    },
+    {
+      "category": "EB5",
+      "country": "India",
+      "cutoff_date": "2024-05-01"
+    },
+    {
+      "category": "EB5",
+      "country": "Mexico",
+      "cutoff_date": "Current"
+    },
+    {
+      "category": "EB5",
+      "country": "Philippines",
+      "cutoff_date": "Current"
+    },
+    {
+      "category": "EB5-RURAL",
+      "country": "ROW",
+      "cutoff_date": "Current"
+    },
+    {
+      "category": "EB5-RURAL",
+      "country": "China",
+      "cutoff_date": "Current"
+    },
+    {
+      "category": "EB5-RURAL",
+      "country": "India",
+      "cutoff_date": "Current"
+    },
+    {
+      "category": "EB5-RURAL",
+      "country": "Mexico",
+      "cutoff_date": "Current"
+    },
+    {
+      "category": "EB5-RURAL",
+      "country": "Philippines",
+      "cutoff_date": "Current"
+    },
+    {
+      "category": "EB5-HIGH-UNEMPLOYMENT",
+      "country": "ROW",
+      "cutoff_date": "Current"
+    },
+    {
+      "category": "EB5-HIGH-UNEMPLOYMENT",
+      "country": "China",
+      "cutoff_date": "Current"
+    },
+    {
+      "category": "EB5-HIGH-UNEMPLOYMENT",
+      "country": "India",
+      "cutoff_date": "Current"
+    },
+    {
+      "category": "EB5-HIGH-UNEMPLOYMENT",
+      "country": "Mexico",
+      "cutoff_date": "Current"
+    },
+    {
+      "category": "EB5-HIGH-UNEMPLOYMENT",
+      "country": "Philippines",
+      "cutoff_date": "Current"
+    },
+    {
+      "category": "EB5-INFRASTRUCTURE",
+      "country": "ROW",
+      "cutoff_date": "Current"
+    },
+    {
+      "category": "EB5-INFRASTRUCTURE",
+      "country": "China",
+      "cutoff_date": "Current"
+    },
+    {
+      "category": "EB5-INFRASTRUCTURE",
+      "country": "India",
+      "cutoff_date": "Current"
+    },
+    {
+      "category": "EB5-INFRASTRUCTURE",
+      "country": "Mexico",
+      "cutoff_date": "Current"
+    },
+    {
+      "category": "EB5-INFRASTRUCTURE",
+      "country": "Philippines",
+      "cutoff_date": "Current"
+    },
+    {
+      "category": "F1",
+      "country": "ROW",
+      "cutoff_date": "2020-02-01"
+    },
+    {
+      "category": "F1",
+      "country": "China",
+      "cutoff_date": "2020-02-01"
+    },
+    {
+      "category": "F1",
+      "country": "India",
+      "cutoff_date": "2020-02-01"
+    },
+    {
+      "category": "F1",
+      "country": "Mexico",
+      "cutoff_date": "2008-12-01"
+    },
+    {
+      "category": "F1",
+      "country": "Philippines",
+      "cutoff_date": "2015-04-22"
+    },
+    {
+      "category": "F2A",
+      "country": "ROW",
+      "cutoff_date": "Current"
+    },
+    {
+      "category": "F2A",
+      "country": "China",
+      "cutoff_date": "Current"
+    },
+    {
+      "category": "F2A",
+      "country": "India",
+      "cutoff_date": "Current"
+    },
+    {
+      "category": "F2A",
+      "country": "Mexico",
+      "cutoff_date": "Current"
+    },
+    {
+      "category": "F2A",
+      "country": "Philippines",
+      "cutoff_date": "Current"
+    },
+    {
+      "category": "F2B",
+      "country": "ROW",
+      "cutoff_date": "2019-09-01"
+    },
+    {
+      "category": "F2B",
+      "country": "China",
+      "cutoff_date": "2019-09-01"
+    },
+    {
+      "category": "F2B",
+      "country": "India",
+      "cutoff_date": "2019-09-01"
+    },
+    {
+      "category": "F2B",
+      "country": "Mexico",
+      "cutoff_date": "2011-03-22"
+    },
+    {
+      "category": "F2B",
+      "country": "Philippines",
+      "cutoff_date": "2014-10-01"
+    },
+    {
+      "category": "F3",
+      "country": "ROW",
+      "cutoff_date": "2014-11-01"
+    },
+    {
+      "category": "F3",
+      "country": "China",
+      "cutoff_date": "2014-11-01"
+    },
+    {
+      "category": "F3",
+      "country": "India",
+      "cutoff_date": "2014-11-01"
+    },
+    {
+      "category": "F3",
+      "country": "Mexico",
+      "cutoff_date": "2002-12-01"
+    },
+    {
+      "category": "F3",
+      "country": "Philippines",
+      "cutoff_date": "2006-10-22"
+    },
+    {
+      "category": "F4",
+      "country": "ROW",
+      "cutoff_date": "2011-11-01"
+    },
+    {
+      "category": "F4",
+      "country": "China",
+      "cutoff_date": "2011-11-01"
+    },
+    {
+      "category": "F4",
+      "country": "India",
+      "cutoff_date": "2007-02-01"
+    },
+    {
+      "category": "F4",
+      "country": "Mexico",
+      "cutoff_date": "2001-04-30"
+    },
+    {
+      "category": "F4",
+      "country": "Philippines",
+      "cutoff_date": "2009-03-22"
+    }
+  ],
+  "final_action": {
+    "EB1": {
+      "ROW": "Current",
+      "China": "2023-07-01",
+      "India": "2023-02-01",
+      "Mexico": "Current",
+      "Philippines": "Current"
+    },
+    "EB2": {
+      "ROW": "2025-01-01",
+      "China": "2021-10-01",
+      "India": "2013-11-01",
+      "Mexico": "2025-01-01",
+      "Philippines": "2025-01-01"
+    },
+    "EB3": {
+      "ROW": "2024-05-15",
+      "China": "2022-01-08",
+      "India": "2014-01-01",
+      "Mexico": "2024-05-15",
+      "Philippines": "2023-08-15"
+    },
+    "EB3-OW": {
+      "ROW": "2022-01-01",
+      "China": "2019-10-01",
+      "India": "2014-01-01",
+      "Mexico": "2022-01-01",
+      "Philippines": "2022-01-01"
+    },
+    "EB4": {
+      "ROW": "2022-12-15",
+      "China": "2022-12-15",
+      "India": "2022-12-15",
+      "Mexico": "2022-12-15",
+      "Philippines": "2022-12-15"
+    },
+    "EB4-R": {
+      "ROW": "2022-12-15",
+      "China": "2022-12-15",
+      "India": "2022-12-15",
+      "Mexico": "2022-12-15",
+      "Philippines": "2022-12-15"
+    },
+    "EB5": {
+      "ROW": "Current",
+      "China": "2016-12-01",
+      "India": "2023-12-01",
+      "Mexico": "Current",
+      "Philippines": "Current"
+    },
+    "EB5-RURAL": {
+      "ROW": "Current",
+      "China": "Current",
+      "India": "Current",
+      "Mexico": "Current",
+      "Philippines": "Current"
+    },
+    "EB5-HIGH-UNEMPLOYMENT": {
+      "ROW": "Current",
+      "China": "Current",
+      "India": "Current",
+      "Mexico": "Current",
+      "Philippines": "Current"
+    },
+    "EB5-INFRASTRUCTURE": {
+      "ROW": "Current",
+      "China": "Current",
+      "India": "Current",
+      "Mexico": "Current",
+      "Philippines": "Current"
+    },
+    "F1": {
+      "ROW": "2020-01-22",
+      "China": "2020-01-22",
+      "India": "2020-01-22",
+      "Mexico": "2008-09-08",
+      "Philippines": "2013-11-01"
+    },
+    "F2A": {
+      "ROW": "2026-09-22",
+      "China": "2026-09-22",
+      "India": "2026-09-22",
+      "Mexico": "2026-03-22",
+      "Philippines": "2026-09-22"
+    },
+    "F2B": {
+      "ROW": "2019-08-22",
+      "China": "2019-08-22",
+      "India": "2019-08-22",
+      "Mexico": "2010-05-15",
+      "Philippines": "2013-10-01"
+    },
+    "F3": {
+      "ROW": "2014-10-22",
+      "China": "2014-10-22",
+      "India": "2014-10-22",
+      "Mexico": "2001-07-01",
+      "Philippines": "2006-07-22"
+    },
+    "F4": {
+      "ROW": "2011-10-22",
+      "China": "2011-10-22",
+      "India": "2006-12-15",
+      "Mexico": "2001-04-22",
+      "Philippines": "2008-05-15"
+    }
+  },
+  "filing": {
+    "EB1": {
+      "ROW": "Current",
+      "China": "2024-07-01",
+      "India": "2024-07-01",
+      "Mexico": "Current",
+      "Philippines": "Current"
+    },
+    "EB2": {
+      "ROW": "2026-03-15",
+      "China": "2023-01-01",
+      "India": "2015-01-15",
+      "Mexico": "2026-03-15",
+      "Philippines": "2026-03-15"
+    },
+    "EB3": {
+      "ROW": "2024-08-01",
+      "China": "2024-04-01",
+      "India": "2015-01-15",
+      "Mexico": "2024-08-01",
+      "Philippines": "2024-01-01"
+    },
+    "EB3-OW": {
+      "ROW": "2022-06-01",
+      "China": "2020-10-01",
+      "India": "2015-01-15",
+      "Mexico": "2022-06-01",
+      "Philippines": "2022-06-01"
+    },
+    "EB4": {
+      "ROW": "2025-01-01",
+      "China": "2025-01-01",
+      "India": "2025-01-01",
+      "Mexico": "2025-01-01",
+      "Philippines": "2025-01-01"
+    },
+    "EB4-R": {
+      "ROW": "2025-01-01",
+      "China": "2025-01-01",
+      "India": "2025-01-01",
+      "Mexico": "2025-01-01",
+      "Philippines": "2025-01-01"
+    },
+    "EB5": {
+      "ROW": "Current",
+      "China": "2021-03-01",
+      "India": "2024-05-01",
+      "Mexico": "Current",
+      "Philippines": "Current"
+    },
+    "EB5-RURAL": {
+      "ROW": "Current",
+      "China": "Current",
+      "India": "Current",
+      "Mexico": "Current",
+      "Philippines": "Current"
+    },
+    "EB5-HIGH-UNEMPLOYMENT": {
+      "ROW": "Current",
+      "China": "Current",
+      "India": "Current",
+      "Mexico": "Current",
+      "Philippines": "Current"
+    },
+    "EB5-INFRASTRUCTURE": {
+      "ROW": "Current",
+      "China": "Current",
+      "India": "Current",
+      "Mexico": "Current",
+      "Philippines": "Current"
+    },
+    "F1": {
+      "ROW": "2020-02-01",
+      "China": "2020-02-01",
+      "India": "2020-02-01",
+      "Mexico": "2008-12-01",
+      "Philippines": "2015-04-22"
+    },
+    "F2A": {
+      "ROW": "Current",
+      "China": "Current",
+      "India": "Current",
+      "Mexico": "Current",
+      "Philippines": "Current"
+    },
+    "F2B": {
+      "ROW": "2019-09-01",
+      "China": "2019-09-01",
+      "India": "2019-09-01",
+      "Mexico": "2011-03-22",
+      "Philippines": "2014-10-01"
+    },
+    "F3": {
+      "ROW": "2014-11-01",
+      "China": "2014-11-01",
+      "India": "2014-11-01",
+      "Mexico": "2002-12-01",
+      "Philippines": "2006-10-22"
+    },
+    "F4": {
+      "ROW": "2011-11-01",
+      "China": "2011-11-01",
+      "India": "2007-02-01",
+      "Mexico": "2001-04-30",
+      "Philippines": "2009-03-22"
+    }
+  },
+  "notices": [],
+  "notices_available": false,
+  "source": {
+    "type": "community_archive",
+    "repository": "armanckeser/visa-bulletin-data",
+    "commit": "1396841e95ca646568f7fcb504902fb3f027c255",
+    "dataset_url": "https://raw.githubusercontent.com/armanckeser/visa-bulletin-data/1396841e95ca646568f7fcb504902fb3f027c255/data/visa_bulletin.json",
+    "sha256": "9db68c4e4780b99dea0ba464fe3fd94a49b1852652415155e19a9799cfbb1afd",
+    "retrieved_at": "2026-12-02T04:27:38+00:00",
+    "license": "CC0-1.0"
+  }
+}

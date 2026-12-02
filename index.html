@@ -177,6 +177,7 @@
 </header>
 
 <div class="container">
+  <div id="data-warning" role="status" style="display:none;padding:12px;margin-bottom:16px;border:1px solid var(--muted);border-radius:8px"></div>
 
   <!-- Personal settings -->
   <div class="card">
@@ -320,6 +321,11 @@ const I18N = {
     status_covered: "Your priority date is covered.",
     version_prefix: "Data through",
     updated_at: "Last updated:",
+    data_stale: "Data may be out of date. Latest bulletin: {month}. Verify the official bulletin before using these dates.",
+    data_archive: "Using a community archive (CC0), not a direct official fetch. Bulletin notices are unavailable here; read the official bulletin.",
+    data_static: "Showing the saved website snapshot; the API did not provide the selected latest bulletin.",
+    uscis_unknown: "The USCIS filing chart for the selected month has not been verified. Check uscis.gov/visabulletininfo.",
+    data_unavailable: "Unable to load bulletin data. Please retry or open the official Visa Bulletin.",
     opt_f1: "F1 – Unmarried sons/daughters of U.S. Citizens",
     opt_f2a: "F2A – Spouses/children of LPRs",
     opt_f2b: "F2B – Unmarried sons/daughters of LPRs",
@@ -399,6 +405,11 @@ const I18N = {
     status_covered: "你的优先日期已覆盖。",
     version_prefix: "数据至",
     updated_at: "最后更新：",
+    data_stale: "数据可能已过期，最新公告为 {month}。使用日期前请核对官方公告。",
+    data_archive: "当前使用社区存档（CC0），并非本次从官方直接抓取。此来源未包含公告提示，请查看官方原文。",
+    data_static: "当前显示网站备用快照；服务器 API 未提供所选最新公告。",
+    uscis_unknown: "所选月份的 USCIS 递交用表尚未核实，请查看 uscis.gov/visabulletininfo。",
+    data_unavailable: "暂时无法加载公告数据，请重试或查看官方 Visa Bulletin。",
     opt_f1: "F1 – 公民的未婚成年子女",
     opt_f2a: "F2A – 绿卡持有人的配偶/未成年子女",
     opt_f2b: "F2B – 绿卡持有人的未婚成年子女",
@@ -478,6 +489,11 @@ const I18N = {
     status_covered: "Tu fecha prioritaria ya está cubierta.",
     version_prefix: "Datos hasta",
     updated_at: "Última actualización:",
+    data_stale: "Los datos pueden estar desactualizados. Último boletín: {month}. Consulte el boletín oficial.",
+    data_archive: "Se usa un archivo comunitario (CC0), no una consulta oficial directa. Consulte los avisos del boletín oficial.",
+    data_static: "Se muestra la copia del sitio; la API no proporcionó el último boletín seleccionado.",
+    uscis_unknown: "La tabla de USCIS para el mes seleccionado no está verificada. Consulte uscis.gov/visabulletininfo.",
+    data_unavailable: "No se pudieron cargar los datos. Reintente o consulte el Visa Bulletin oficial.",
     opt_f1: "F1 – Hijos/as solteros de ciudadanos",
     opt_f2a: "F2A – Cónyuge/hijos de residentes permanentes",
     opt_f2b: "F2B – Hijos/as solteros de residentes permanentes",
@@ -590,15 +606,49 @@ const COUNTRIES = ["China", "India", "Mexico", "Philippines", "ROW"];
 let trendChart = null;
 let latestChartType = "A";
 
+async function fetchJson(url) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 8000);
+  try {
+    const res = await fetch(url, { signal: controller.signal });
+    if (!res.ok) throw new Error(`Data request failed: ${res.status}`);
+    return await res.json();
+  } finally { clearTimeout(timeout); }
+}
+
+function validateIndex(index) {
+  if (!Array.isArray(index?.bulletins) || !index.bulletins.length ||
+      index.bulletins.some(b => !Number.isInteger(b.year) || !Number.isInteger(b.month) || b.month < 1 || b.month > 12)) {
+    throw new Error("Invalid bulletin index");
+  }
+  return index;
+}
+
+function bulletinMonthNumber(b) { return b.year * 12 + b.month; }
+
+function bulletinIsStale(b, now = new Date()) {
+  const options = { timeZone: "America/New_York" };
+  const year = Number(now.toLocaleString("en-US", { ...options, year: "numeric" }));
+  const month = Number(now.toLocaleString("en-US", { ...options, month: "numeric" }));
+  return bulletinMonthNumber(b) < year * 12 + month;
+}
+
 async function loadIndex() {
   try {
-    const res = await fetch(API_BASE + "/api/index?_=" + Date.now());
-    if (!res.ok) throw new Error("server index unavailable");
-    DATA.index = await res.json();
+    DATA.index = validateIndex(await fetchJson(API_BASE + "/api/index?_=" + Date.now()));
+    DATA.origin = "api";
+    if (bulletinIsStale(DATA.index.bulletins[0])) {
+      try {
+        const snapshot = validateIndex(await fetchJson("data/index.json?_=" + Date.now()));
+        if (bulletinMonthNumber(snapshot.bulletins[0]) > bulletinMonthNumber(DATA.index.bulletins[0])) {
+          DATA.index = snapshot;
+          DATA.origin = "static";
+        }
+      } catch { /* API旧数据仍可查看，并由过期提示明确标记。 */ }
+    }
   } catch {
-    const res = await fetch("data/index.json?_=" + Date.now()); // 服务器不可用时回退到静态快照
-    if (!res.ok) throw new Error("index.json not found");
-    DATA.index = await res.json();
+    DATA.index = validateIndex(await fetchJson("data/index.json?_=" + Date.now()));
+    DATA.origin = "static";
   }
 }
 
@@ -606,13 +656,14 @@ async function getBulletin(year, month) {
   const key = `${year}_${String(month).padStart(2, "0")}`;
   if (DATA.bulletins[key]) return DATA.bulletins[key];
   try {
-    const res = await fetch(`${API_BASE}/api/bulletin/${year}/${month}`);
-    if (!res.ok) throw new Error("server bulletin unavailable");
-    DATA.bulletins[key] = await res.json();
+    const data = await fetchJson(`${API_BASE}/api/bulletin/${year}/${month}`);
+    if (data.year !== year || data.month !== month || !Array.isArray(data.chart_a) || !Array.isArray(data.chart_b) || !data.chart_a.length || !data.chart_b.length) throw new Error("Invalid bulletin");
+    DATA.bulletins[key] = data;
   } catch {
-    const res = await fetch(`data/bulletin_${key}.json`); // 服务器不可用时回退到静态快照
-    if (!res.ok) return null;
-    DATA.bulletins[key] = await res.json();
+    const data = await fetchJson(`data/bulletin_${key}.json`);
+    if (data.year !== year || data.month !== month || !Array.isArray(data.chart_a) || !Array.isArray(data.chart_b) || !data.chart_a.length || !data.chart_b.length) throw new Error("Invalid bulletin");
+    DATA.bulletins[key] = data;
+    DATA.origin = "static";
   }
   return DATA.bulletins[key];
 }
@@ -620,13 +671,10 @@ async function getBulletin(year, month) {
 async function loadUscisCharts() {
   if (DATA.uscis !== undefined) return DATA.uscis;
   try {
-    const res = await fetch(API_BASE + "/api/uscis-charts?_=" + Date.now());
-    if (!res.ok) throw new Error("server uscis unavailable");
-    DATA.uscis = await res.json();
+    DATA.uscis = await fetchJson(API_BASE + "/api/uscis-charts?_=" + Date.now());
   } catch {
     try {
-      const res = await fetch("data/uscis_charts.json?_=" + Date.now());
-      DATA.uscis = res.ok ? await res.json() : null;
+      DATA.uscis = await fetchJson("data/uscis_charts.json?_=" + Date.now());
     } catch { DATA.uscis = null; }
   }
   return DATA.uscis;
@@ -900,7 +948,12 @@ async function renderUscisNote(p) {
   const el = document.getElementById("uscis-note");
   el.innerHTML = "";
   const u = await loadUscisCharts();
-  if (!u || !u.month) return;
+  const latest = DATA.index?.bulletins?.[0];
+  const selectedMonth = latest ? `${latest.year}-${String(latest.month).padStart(2, "0")}` : null;
+  if (!u || !u.month || u.month !== selectedMonth || bulletinIsStale(latest)) {
+    el.textContent = t("uscis_unknown");
+    return;
+  }
   const isFamily = (p.category || "").toUpperCase().startsWith("F");
   const which = isFamily ? u.family : u.employment;
   if (which !== "A" && which !== "B") return;
@@ -945,6 +998,16 @@ function renderVersionBadge() {
     `${t("version_prefix")} ${year}-${String(month).padStart(2, "0")}`;
   const ut = (DATA.index.updated_at || "").replace("T", " ").slice(0, 16);
   document.getElementById("update-time").textContent = ut ? `${t("updated_at")} ${ut} UTC` : "";
+  const warnings = [];
+  const latestMonth = `${year}-${String(month).padStart(2, "0")}`;
+  // 比较公告月份，不能把服务器在线或检查时间当作数据新鲜。
+  if (bulletinIsStale({ year, month })) warnings.push(t("data_stale", { month: latestMonth }));
+  if (DATA.origin === "static") warnings.push(t("data_static"));
+  const bulletin = DATA.bulletins[`${year}_${String(month).padStart(2, "0")}`];
+  if (bulletin?.source?.type === "community_archive") warnings.push(t("data_archive"));
+  const warning = document.getElementById("data-warning");
+  warning.textContent = warnings.join(" ");
+  warning.style.display = warnings.length ? "block" : "none";
 }
 
 // ============================================================
@@ -1227,6 +1290,7 @@ async function renderLatestTable() {
     await loadIndex();
     renderVersionBadge();
     await renderLatestTable();
+    renderVersionBadge();
     const p = getProfile();
     await renderNotices(p);
     await renderUscisNote(p);
@@ -1237,6 +1301,10 @@ async function renderLatestTable() {
     }
   } catch (e) {
     document.getElementById("data-version").textContent = "⚠️";
+    const warning = document.getElementById("data-warning");
+    warning.textContent = t("data_unavailable");
+    warning.style.display = "block";
+    document.getElementById("latest-body").textContent = t("data_unavailable");
     console.warn(e);
   }
 })();
