@@ -1,7 +1,9 @@
 {
   "_note": "手动维护。每月 USCIS 在 https://www.uscis.gov/visabulletininfo 公布境内调整身份(I-485)接受用哪张表后，更新这里。A = Final Action Dates, B = Dates for Filing。",
-  "updated": "2026-08-28",
-  "month": "2026-09",
+  "updated": "2026-12-02",
+  "month": "2026-12",
   "family": "B",
-  "employment": "A"
+  "employment": "B",
+  "source_url": "https://www.uscis.gov/green-card/green-card-processes-and-procedures/visa-availability-priority-dates/when-to-file-your-adjustment-of-status-application-for-family-sponsored-or-employment-based-131",
+  "verified_on": "2026-12-02"
 }
