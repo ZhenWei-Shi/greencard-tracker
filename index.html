@@ -89,12 +89,22 @@
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     @media(max-width:480px){ .form-row { grid-template-columns: 1fr; } }
     label { display: block; font-size: 0.78rem; color: var(--ink-soft); font-weight: 600; margin-bottom: 3px; }
-    select, input[type=date], input[type=number] {
+    select, input[type=date], input[type=text], input[type=number] {
       width: 100%; padding: 8px 10px;
       border: 1px solid var(--border); border-radius: 7px;
       font-size: 0.9rem; background: var(--bg); color: var(--ink);
     }
     select:focus, input:focus { outline: 2px solid var(--brand); outline-offset: 1px; border-color: var(--brand); }
+    .pd-row { display: flex; flex-wrap: wrap; gap: 6px; position: relative; align-items: center; }
+    .pd-row input[type=text] { flex: 1; min-width: 0; width: auto; }
+    .pd-cal { padding: 8px 10px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface); color: var(--ink); cursor: pointer; }
+    .pd-cal:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+    .pd-row input.pd-native { position: absolute; right: 0; bottom: 0; width: 1px; height: 1px; padding: 0; opacity: 0; pointer-events: none; }
+    .pd-row input.pd-native.pd-native-show { position: static; flex-basis: 100%; width: 100%; height: auto; padding: 8px 10px; opacity: 1; pointer-events: auto; }
+    .pd-hint, .pd-err { font-size: 0.75rem; line-height: 1.4; margin-top: 4px; }
+    .pd-hint { color: var(--muted); }
+    .pd-err { color: var(--bad); min-height: 1em; }
+    #s-pd[aria-invalid="true"] { border-color: var(--bad); }
 
     .btn { background: var(--brand); color: var(--on-brand); border: none; padding: 9px 18px; border-radius: 7px; font-size: 0.9rem; cursor: pointer; font-weight: 600; }
     .btn:hover { opacity: .9; }
@@ -209,8 +219,14 @@
         </select>
       </div>
       <div>
-        <label data-i18n="label_pd">My Priority Date</label>
-        <input type="date" id="s-pd">
+        <label for="s-pd" data-i18n="label_pd">My Priority Date</label>
+        <div class="pd-row">
+          <input type="text" id="s-pd" inputmode="numeric" autocomplete="off" placeholder="YYYY-MM-DD" aria-describedby="s-pd-hint s-pd-err" aria-invalid="false">
+          <button type="button" id="s-pd-cal" class="pd-cal" aria-label="Open calendar">📅</button>
+          <input type="date" id="s-pd-native" class="pd-native" min="0001-01-01" max="9999-12-31" tabindex="-1" aria-label="Pick a date">
+        </div>
+        <div id="s-pd-hint" class="pd-hint" data-i18n="pd_hint"></div>
+        <div id="s-pd-err" class="pd-err" role="status" aria-live="polite"></div>
       </div>
       <div>
         <label data-i18n="label_chart">Chart Type</label>
@@ -298,6 +314,10 @@ const I18N = {
     label_pd: "My Priority Date",
     label_chart: "Chart Type",
     btn_save: "Save & Check",
+    pd_hint: "Type 20241209 or 2024-12-09, or use the calendar.",
+    pd_err: "Enter a valid date as YYYYMMDD or YYYY-MM-DD.",
+    pd_cal: "Open calendar",
+    pd_native: "Pick a date",
     section_trend: "Priority Date Trend",
     chart_empty: "Enter your priority date above to see the trend",
     section_overview: "Current Bulletin Overview",
@@ -382,6 +402,10 @@ const I18N = {
     label_pd: "我的 Priority Date",
     label_chart: "Chart 类型",
     btn_save: "保存并检查",
+    pd_hint: "可输入 20241209 或 2024-12-09，也可用日历选择。",
+    pd_err: "请输入有效日期，格式为 YYYYMMDD 或 YYYY-MM-DD。",
+    pd_cal: "打开日历",
+    pd_native: "选择日期",
     section_trend: "排期走势（历史）",
     chart_empty: "填写优先日期后显示走势图",
     section_overview: "当前排期总览",
@@ -466,6 +490,10 @@ const I18N = {
     label_pd: "Mi Fecha Prioritaria",
     label_chart: "Tipo de Tabla",
     btn_save: "Guardar y Verificar",
+    pd_hint: "Escribe 20241209 o 2024-12-09, o usa el calendario.",
+    pd_err: "Introduce una fecha válida como AAAAMMDD o AAAA-MM-DD.",
+    pd_cal: "Abrir calendario",
+    pd_native: "Elegir fecha",
     section_trend: "Tendencia Histórica",
     chart_empty: "Ingresa tu fecha prioritaria para ver la tendencia",
     section_overview: "Resumen del Boletín Actual",
@@ -562,6 +590,7 @@ function t(key, vars) {
 
 function applyLang() {
   document.documentElement.lang = lang;
+  pdRefreshI18n();
   // static text nodes
   document.querySelectorAll("[data-i18n]").forEach(el => {
     el.textContent = t(el.dataset.i18n);
@@ -584,7 +613,7 @@ function applyLang() {
   const p = getProfile();
   renderNotices(p);
   renderUscisNote(p);
-  if (p.priority_date) {
+  if (p.priority_date && normalizePriorityDate(p.priority_date) !== null) {
     renderMyStatus(p);
     renderForecast(p);
     renderTrend(p);
@@ -1017,19 +1046,98 @@ function getProfile() {
   return JSON.parse(localStorage.getItem("gc_profile") || "{}");
 }
 
+// Empty stays optional; invalid input is never rolled into a different day.
+function normalizePriorityDate(raw) {
+  const value = raw.trim();
+  if (value === "") return "";
+  const parts = /^(\d{4})(\d{2})(\d{2})$/.exec(value) || /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!parts) return null;
+  const year = Number(parts[1]), month = Number(parts[2]), day = Number(parts[3]);
+  if (year < 1 || month < 1 || month > 12 || day < 1) return null;
+  const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  if (day > days[month - 1]) return null;
+  return `${parts[1]}-${parts[2]}-${parts[3]}`;
+}
+
+function pdSetError(on) {
+  const input = document.getElementById("s-pd"), error = document.getElementById("s-pd-err");
+  error.textContent = on ? t("pd_err") : "";
+  error.dataset.on = on ? "1" : "";
+  input.setAttribute("aria-invalid", on ? "true" : "false");
+  input.setCustomValidity(on ? t("pd_err") : "");
+}
+
+function pdSetValue(value) {
+  document.getElementById("s-pd").value = value;
+  document.getElementById("s-pd-native").value = normalizePriorityDate(value) || "";
+  pdSetError(false);
+}
+
+function pdRefreshI18n() {
+  const calendar = document.getElementById("s-pd-cal"), native = document.getElementById("s-pd-native");
+  calendar.setAttribute("aria-label", t("pd_cal"));
+  calendar.title = t("pd_cal");
+  native.setAttribute("aria-label", t("pd_native"));
+  if (document.getElementById("s-pd-err").dataset.on) pdSetError(true);
+}
+
+function pdInit() {
+  const input = document.getElementById("s-pd"), native = document.getElementById("s-pd-native");
+  input.addEventListener("input", event => {
+    const value = normalizePriorityDate(input.value);
+    if (value !== null) {
+      if (value !== input.value && !(event.inputType || "").startsWith("delete")) input.value = value;
+      native.value = value;
+    } else native.value = "";
+    // Keep partial edits and cursor positions intact; validate on blur/save.
+    pdSetError(false);
+  });
+  input.addEventListener("blur", () => {
+    const value = normalizePriorityDate(input.value);
+    if (value === null) pdSetError(true);
+    else pdSetValue(value);
+  });
+  native.addEventListener("change", () => pdSetValue(native.value));
+  document.getElementById("s-pd-cal").addEventListener("click", () => {
+    native.value = normalizePriorityDate(input.value) || "";
+    if (typeof native.showPicker === "function") {
+      try { native.showPicker(); return; }
+      catch (error) {
+        if (!["SecurityError", "NotAllowedError", "InvalidStateError"].includes(error.name)) throw error;
+      }
+    }
+    // Older/restricted browsers get a visible, keyboard-accessible native control.
+    native.classList.add("pd-native-show");
+    native.tabIndex = 0;
+    native.focus();
+  });
+}
+
 function loadProfileUI() {
   const p = getProfile();
   if (p.category) document.getElementById("s-cat").value = p.category;
   if (p.country)  document.getElementById("s-country").value = p.country;
-  if (p.priority_date) document.getElementById("s-pd").value = p.priority_date;
+  if (p.priority_date) {
+    const value = normalizePriorityDate(p.priority_date);
+    pdSetValue(value ?? p.priority_date);
+    if (value === null) pdSetError(true);
+  }
   if (p.chart)    document.getElementById("s-chart").value = p.chart;
 }
 
 function saveProfile() {
+  const priorityDate = normalizePriorityDate(document.getElementById("s-pd").value);
+  if (priorityDate === null) {
+    pdSetError(true);
+    document.getElementById("s-pd").focus();
+    return null;
+  }
+  pdSetValue(priorityDate);
   const p = {
     category: document.getElementById("s-cat").value,
     country:  document.getElementById("s-country").value,
-    priority_date: document.getElementById("s-pd").value,
+    priority_date: priorityDate,
     chart:    document.getElementById("s-chart").value,
   };
   localStorage.setItem("gc_profile", JSON.stringify(p));
@@ -1038,6 +1146,7 @@ function saveProfile() {
 
 async function saveAndCheck() {
   const p = saveProfile();
+  if (!p) return;
   await renderMyStatus(p);
   await renderForecast(p);
   await renderUscisNote(p);
@@ -1285,6 +1394,7 @@ async function renderLatestTable() {
 // ============================================================
 (async () => {
   loadProfileUI();
+  pdInit();
   applyLang();
   try {
     await loadIndex();
@@ -1294,7 +1404,7 @@ async function renderLatestTable() {
     const p = getProfile();
     await renderNotices(p);
     await renderUscisNote(p);
-    if (p.priority_date) {
+    if (p.priority_date && normalizePriorityDate(p.priority_date) !== null) {
       await renderMyStatus(p);
       await renderForecast(p);
       await renderTrend(p);

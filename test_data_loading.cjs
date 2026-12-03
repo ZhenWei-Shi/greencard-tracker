@@ -63,3 +63,20 @@ test('fiscal reset countdown wraps after October instead of becoming negative', 
     assert.equal(h.run(`monthsToFyReset(${month})`), expected);
   }
 });
+
+test('priority date accepts compact, ISO and real Gregorian leap days', () => {
+  const h = harness();
+  for (const [raw, expected] of [['20241209','2024-12-09'],[' 20241209 ','2024-12-09'],
+    ['2024-12-09','2024-12-09'],['20240229','2024-02-29'],['20000229','2000-02-29'],
+    ['00010101','0001-01-01'],['99991231','9999-12-31'],['','']]) {
+    assert.equal(h.run(`normalizePriorityDate(${JSON.stringify(raw)})`), expected);
+  }
+});
+
+test('priority date rejects impossible days and incomplete or ambiguous input', () => {
+  const h = harness();
+  for (const raw of ['20230229','20240230','19000229','21000229','20241301','20240001',
+    '20240100','00000101','2024120','202412090','2024-1-9','12/09/2024','abc','２０２４１２０９']) {
+    assert.equal(h.run(`normalizePriorityDate(${JSON.stringify(raw)})`), null, raw);
+  }
+});
